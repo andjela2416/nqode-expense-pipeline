@@ -22,7 +22,7 @@ class RequestThrottle:
     ):
         self._request_log = request_log
         self._model = model
-        self._limit = limits.requests_per_minute
+        self._limit = limits.paced_requests_per_minute
         self._on_wait = on_wait
         self._get_now = get_now
         self._sleep = sleep

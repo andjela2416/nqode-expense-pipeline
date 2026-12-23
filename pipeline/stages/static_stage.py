@@ -1,4 +1,3 @@
-from pipeline.ai.errors import AnalysisFailedError
 from pipeline.ai.expense_analyst import ExpenseAnalyst
 from pipeline.domain.category import Category
 from pipeline.domain.claim import Claim
@@ -6,6 +5,7 @@ from pipeline.domain.claim_result import ClaimResult
 from pipeline.domain.decision import Decision
 from pipeline.domain.document import Document, DocumentLibrary
 from pipeline.domain.document_classification import DocumentClassification
+from pipeline.domain.errors import PipelineError
 from pipeline.outputs.results_file import ResultsFile
 
 
@@ -45,7 +45,9 @@ def classify_unique_documents(
     fingerprints = {document.name: key for key, document in unique_documents.items()}
     try:
         classifications = analyst.classify_documents(list(unique_documents.values()))
-    except AnalysisFailedError:
+    except PipelineError:
+        raise
+    except Exception:
         return {}
     return {
         fingerprints[classification.document]: classification

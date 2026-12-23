@@ -11,7 +11,7 @@ from pipeline.settings.models import ModelLimits
 from pipeline.settings.quota_reset import QUOTA_RESET_TIME, QUOTA_RESET_TIMEZONE
 
 NOW = datetime(2026, 12, 23, 20, 0, tzinfo=UTC)
-LIMITS = ModelLimits(requests_per_minute=3, requests_per_day=5)
+LIMITS = ModelLimits(requests_per_minute=5, requests_per_day=5)
 
 
 def build_log(path, sent_times, model="model"):
@@ -42,15 +42,21 @@ def build_throttle(log, waits):
 
 def test_throttle_does_not_wait_below_the_limit(tmp_path):
     waits = []
-    build_throttle(build_log(tmp_path, [NOW] * 2), waits).wait_for_slot()
+    build_throttle(build_log(tmp_path, [NOW] * 3), waits).wait_for_slot()
     assert waits == []
 
 
 def test_throttle_waits_until_the_oldest_request_leaves_the_window(tmp_path):
-    sent_times = [NOW - timedelta(seconds=seconds) for seconds in (40, 20, 10)]
+    sent_times = [NOW - timedelta(seconds=seconds) for seconds in (50, 40, 20, 10)]
     waits = []
     build_throttle(build_log(tmp_path, sent_times), waits).wait_for_slot()
-    assert waits == [RATE_WINDOW.total_seconds() - 40]
+    assert waits == [RATE_WINDOW.total_seconds() - 50]
+
+
+def test_throttle_keeps_a_reserve_below_the_limit(tmp_path):
+    assert LIMITS.paced_requests_per_minute < LIMITS.requests_per_minute
+    log = build_log(tmp_path, [NOW] * LIMITS.paced_requests_per_minute)
+    assert build_throttle(log, []).calculate_wait_seconds() > 0
 
 
 def test_limits_are_counted_per_model(tmp_path):

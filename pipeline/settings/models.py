@@ -1,10 +1,16 @@
 from dataclasses import dataclass
 
+from pipeline.settings.request_handling import RATE_LIMIT_USED_PERCENT
+
 
 @dataclass(frozen=True)
 class ModelLimits:
     requests_per_minute: int
     requests_per_day: int
+
+    @property
+    def paced_requests_per_minute(self) -> int:
+        return max(self.requests_per_minute * RATE_LIMIT_USED_PERCENT // 100, 1)
 
 
 FLASH_LITE_LIMITS = ModelLimits(requests_per_minute=15, requests_per_day=500)

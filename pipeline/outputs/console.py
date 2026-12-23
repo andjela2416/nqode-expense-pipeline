@@ -12,6 +12,7 @@ from pipeline.domain.claim_result import ClaimResult
 from pipeline.domain.decision import Decision
 from pipeline.domain.money import format_eur
 from pipeline.settings.models import ModelLimits
+from pipeline.settings.request_handling import MAX_CLAIM_ATTEMPTS
 
 DECISION_STYLES = {
     Decision.APPROVED: "bold green",
@@ -27,8 +28,16 @@ class PipelineConsole:
 
     def show_start(self, claim_count: int, model: str, limits: ModelLimits, used: int) -> None:
         self._console.print(
-            f"\n{claim_count} claims | {model} | {limits.requests_per_minute} requests/min | "
+            f"\n{claim_count} claims | {model} | {limits.paced_requests_per_minute} of "
+            f"{limits.requests_per_minute} requests/min | "
             f"{limits.requests_per_day} requests/day | used today: {used}"
+        )
+
+    def show_requeue(self, claim: Claim, attempt: int, problem: str) -> None:
+        self._console.print(
+            f"Claim {claim.id} failed ({problem}), attempt {attempt} of {MAX_CLAIM_ATTEMPTS}. "
+            "It goes back to the end of the queue.",
+            style="yellow",
         )
 
     def show_resume(self, finished_count: int) -> None:

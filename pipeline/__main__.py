@@ -22,6 +22,12 @@ def main() -> int:
     except KeyboardInterrupt:
         console.show_error("Stopped. Results so far are saved, run the pipeline to continue.")
         return 130
+    except Exception as error:
+        console.show_error(
+            f"The pipeline stopped because of an unexpected error ({type(error).__name__}: "
+            f"{error}). Saved results are kept, run the pipeline again to continue."
+        )
+        return 1
     return 0
 
 

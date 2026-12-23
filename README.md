@@ -69,7 +69,7 @@ The assignment suggests the alias `gemini-flash-lite-latest`. I use a fixed mode
 
 1. **Loading.** The pipeline reads the claims, the documents and the expense policy.
 2. **Static checks.** Claims that need no AI decision go straight to `MANUAL_REVIEW`: credit notes, documents submitted more than once and documents that cannot be opened. Duplicates are found by content, because the same receipt can have a different file name. One shared request then adds the category and the total for these claims.
-3. **Queue.** All other claims are sent to the AI one by one.
+3. **Queue.** All other claims are sent to the AI one by one. A claim that fails goes back to the end of the queue and is tried again, at most 3 times.
 4. **Prompt.** Every request contains the latest version of the instructions, the expense policy, the claim description and the PDF. The claimed amount is left out on purpose, so that the model reads the total from the document instead of repeating the claim.
 5. **Answer.** The answer is checked against the schema. An invalid answer is requested again.
 6. **Rules.** Code applies the policy to the facts from the answer and makes the decision.
@@ -114,15 +114,16 @@ The limits are in `pipeline/policy/expense_policy.toml`. The prompt and the rule
 
 Every attempt, including a failed one, is saved in a local log, `.state/request_log.jsonl`, together with the prompt version, the token counts and the answer. The pipeline uses this log to respect both limits:
 
-- **Per minute:** when the limit is reached, the pipeline waits until the next request is allowed.
+- **Per minute:** the pipeline uses only 80% of the limit, 12 of the 15 requests, because the limits are approximate. When that pace is reached, it waits until the next request is allowed.
 - **Per day:** when the limit is used up, the pipeline stops before it sends anything.
 
 The limits of each model are in `pipeline/settings/models.py`, and the time when Google resets the daily limit is in `pipeline/settings/quota_reset.py`. Google does not publish the free limits for these models, so the numbers come from the assignment.
 
 | Problem                                          | What happens                                                                                                                                     |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| HTTP 429, 5xx, timeout or no network             | Waits longer after each attempt and tries up to 5 times. If the service is still down, the pipeline stops and the next run continues from there. |
-| Invalid answer, or a document that keeps failing | Tries up to 5 times, then marks the claim `MANUAL_REVIEW` and continues                                                                          |
+| HTTP 429, 5xx, timeout or no network             | Waits longer after each attempt and tries up to 5 times. If the service still does not answer, the claim goes back to the end of the queue. After 3 such claims in a row the pipeline stops, so that the daily limit is not wasted, and the next run continues from there. |
+| Invalid answer, or a document that keeps failing | Asks again up to 5 times. If it still fails, the claim goes back to the end of the queue and is tried again, at most 3 times. Then it is marked `MANUAL_REVIEW` and the pipeline continues.                                                                          |
+| Unexpected error in one claim                    | Handled like a document that keeps failing, so one claim cannot stop the run |
 | Wrong API key or model                           | Stops immediately with an explanation                                                                                                            |
 | Missing or damaged PDF                           | `MANUAL_REVIEW`, and the pipeline continues                                                                                                      |
 | Invalid claims file                              | Stops before the first request and names the line                                                                                                |
@@ -159,6 +160,8 @@ python -m pytest
 - **More AI providers.** The pipeline already reads the model from `.env`, checks it against the list of supported models and stops at the start if the model is not on the list. For now the list contains only Gemini models. Instead of writing a client for each provider, I would send all requests through a gateway such as LiteLLM. It gives one interface to many providers and shows the spend, requests and tokens of each model in one dashboard. A model would qualify only if it can read PDF files and return JSON that follows a schema. The code that knows about Gemini is in the `ai` and `settings` folders, so the rules, the queue and the results file would not change.
 - **A model for each step.** The list of models could also define which model each step uses: a cheaper one for simple classification, and a stronger one only for claims with an unclear purpose. The evaluation suite described below would show whether the difference in accuracy justifies the cost.
 - **Tracing.** The local request log is enough while there is one AI call per claim. If the pipeline grew to more steps, I would record every claim as a trace in a service such as Langfuse, with the duration, tokens and cost of each step. That would show where time and money are spent. Langfuse also manages prompt versions and runs experiments on datasets, so the evaluation suite could be built on it. Receipts contain business data, so I would host the service myself and mask sensitive fields.
+- **Reusing answers.** The request log already stores every answer. I would add a fingerprint of the whole input to each record: the instructions, the claim, the document and the model. When the same input comes again, the pipeline would reuse the saved answer, so a repeated run would cost no requests.
+- **Statistics from the log.** The same log is the raw data for statistics: tokens and duration per claim, the share of failed requests, and how often an answer changes between runs. I would also save the final decision of every run there, so that decisions can be compared over time.
 - **Parallel requests.** On the free tier the limit of 15 requests per minute sets the pace, so they would help little. On a paid tier they would shorten the run.
 - **Links between claims.** A credit note could be matched with the original purchase. Two scans of the same receipt could be found by vendor, number and date.
 - **Exchange rates** for documents that are not in EUR.
