@@ -1,0 +1,28 @@
+# Secrets (never commit API keys)
+.env
+.env.*
+!.env.example
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Local request log
+.state/
+
+# Caches, logs, OS and editor files
+.cache/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.claude/
