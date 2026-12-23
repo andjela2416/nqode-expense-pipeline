@@ -154,7 +154,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-## What I would improve with more time, and in case we have more load or this pipeline evolves into more complex tool
+## What I would improve with more time, and in case we have more load or this pipeline evolves into a more complex tool
 
 - **More AI providers.** The pipeline already reads the model from `.env`, checks it against the list of supported models and stops at the start if the model is not on the list. For now the list contains only Gemini models. Instead of writing a client for each provider, I would send all requests through a gateway such as LiteLLM. It gives one interface to many providers and shows the spend, requests and tokens of each model in one dashboard. A model would qualify only if it can read PDF files and return JSON that follows a schema. The code that knows about Gemini is in the `ai` and `settings` folders, so the rules, the queue and the results file would not change.
 - **A model for each step.** The list of models could also define which model each step uses: a cheaper one for simple classification, and a stronger one only for claims with an unclear purpose. The evaluation suite described below would show whether the difference in accuracy justifies the cost.
