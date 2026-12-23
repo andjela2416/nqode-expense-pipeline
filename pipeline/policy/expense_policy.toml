@@ -1,0 +1,19 @@
+[limits]
+meal = 30
+client_meal = 80
+accommodation_per_night = 120
+automatic_approval = 200
+
+[rules]
+text = """
+1. Meal: at most {meal} EUR. Meal with a client: at most {client_meal} EUR, with the client's name stated.
+2. Transport: public transport is always approved. Taxi is approved only when it is for business.
+3. Accommodation: at most {accommodation_per_night} EUR per night.
+4. Equipment, software and services: up to and including {automatic_approval} EUR is approved. Over {automatic_approval} EUR goes to manual review.
+5. Alcohol is not reimbursed.
+6. Personal expenses are not reimbursed.
+7. Every claim must have a clear business purpose.
+8. The amount in the claim must match the document.
+9. The same document submitted more than once goes to manual review.
+10. A credit note (negative amount) goes to manual review.
+"""

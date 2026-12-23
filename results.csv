@@ -1,0 +1,41 @@
+id,category,amount_eur,decision,reasoning
+1,meal,22.00,REJECTED,"Hmelj Pub receipt for alcoholic drinks, while the employee claimed lunch. Alcohol is not reimbursed (Draft beer 0.5 l, Plum brandy 0.03 l)."
+2,software,480.00,MANUAL_REVIEW,"DevTools GmbH issued an invoice for an annual software license. 480.00 EUR is over the 200.00 EUR limit for automatic approval, so check that the purchase was needed and agreed in advance."
+3,accommodation,110.00,APPROVED,Hotel Centar Lux charged for a single room for one night. The room price is within the 120.00 EUR limit per night.
+4,meal,60.00,APPROVED,"Terasa Restaurant issued a receipt for lunch including fish, salad, and water. The meal is within the 80.00 EUR limit for a meal with a client (Omega Ltd)."
+5,services,150.00,APPROVED,Sunce Hotel issued an invoice for conference room rental. The amount is within the 200.00 EUR limit for automatic approval.
+6,meal,25.00,APPROVED,"Mala Kuhinja Bistro receipt for lunch including vegetable pasta, salad, and lemonade. The meal is within the 30.00 EUR limit."
+7,software,80.00,APPROVED,Travel Tech d.o.o. issued an invoice for a project management software license. The amount is within the 200.00 EUR limit for automatic approval.
+8,meal,18.00,MANUAL_REVIEW,"Kod Lale Restaurant sold a meal consisting of chicken soup, a burger patty, and apple juice. The same document was also submitted in claim 23, so check which claim is valid and reimburse it only once."
+9,meal,95.00,REJECTED,"Dunavska Terasa Restaurant issued a receipt for lunch including beef steak, chocolate souffle, and water. The meal costs 95.00 EUR, over the 80.00 EUR limit for a meal with a client."
+10,equipment,90.00,REJECTED,"Gaming World d.o.o. sold a wireless game controller and a video game, while the employee claimed a headset. Personal expenses are not reimbursed (Wireless game controller, Video game, sports simulation)."
+11,services,60.00,MANUAL_REVIEW,"Plus Agency issued an invoice for services. The business purpose is not clear, so check what the services from Plus Agency were for."
+12,equipment,200.00,APPROVED,Office Market d.o.o. sold a mechanical keyboard and a wireless mouse. The amount is within the 200.00 EUR limit for automatic approval.
+13,transport,10.00,REJECTED,AutoLinija Sever d.o.o. issued a bus ticket from Novi Sad to Belgrade Airport. The claim asks for 30.00 EUR but the document shows 10.00 EUR.
+14,software,49.00,APPROVED,DesignKit Studio OÜ issued an invoice for a single-seat icon pack license. The amount is within the 200.00 EUR limit for automatic approval.
+15,equipment,-20.00,MANUAL_REVIEW,"TechShop d.o.o. refunded a wireless mouse. This is a credit note, so check which earlier claim it refers to and whether that claim was already reimbursed."
+16,accommodation,115.00,APPROVED,Hotel Alpenblick issued an invoice for a single room accommodation. The room price is within the 120.00 EUR limit per night.
+17,accommodation,140.00,APPROVED,"Hotel Centar Lux issued an invoice for a hotel room, dinner, and parking. The room price is within the 120.00 EUR limit per night."
+18,equipment,450.00,MANUAL_REVIEW,"TechShop d.o.o. issued a receipt for a laptop. 450.00 EUR is over the 200.00 EUR limit for automatic approval, so check that the purchase was needed and agreed in advance."
+19,meal,24.80,APPROVED,The employee bought pasta and water at The Brew Café. The meal is within the 80.00 EUR limit for a meal with a client (Muller GmbH).
+20,transport,14.00,APPROVED,Taxi Brzi d.o.o. provided a taxi ride. The taxi ride was for business.
+21,services,40.00,MANUAL_REVIEW,"Print Studio Plus provided business card printing services. The same document was also submitted in claim 25, so check which claim is valid and reimburse it only once."
+22,accommodation,300.00,REJECTED,"Canal View Hotel issued an invoice for hotel accommodation, while the employee claimed a client meeting. The room costs 150.00 EUR per night, over the 120.00 EUR limit."
+23,meal,18.00,MANUAL_REVIEW,"Kod Lale Restaurant sold a meal consisting of chicken soup, a burger patty, and apple juice. The same document was also submitted in claim 8, so check which claim is valid and reimburse it only once."
+24,transport,9.00,APPROVED,Airport Express Bus Kft. issued a receipt for a single bus ticket from the airport to the city centre. Public transport is always approved.
+25,services,40.00,MANUAL_REVIEW,"Print Studio Plus provided business card printing services. The same document was also submitted in claim 21, so check which claim is valid and reimburse it only once."
+26,services,150.00,APPROVED,EduPoint d.o.o. issued an invoice for an online course and a technical book. The amount is within the 200.00 EUR limit for automatic approval.
+27,services,100.00,APPROVED,Rec Translation Agency issued an invoice for a contract translation. The amount is within the 200.00 EUR limit for automatic approval.
+28,meal,40.00,REJECTED,"Stari Grad Restaurant issued a receipt for dinner consisting of beef steak, salad, and water. The meal costs 40.00 EUR, over the 30.00 EUR limit for a meal without a named client."
+29,other,45.00,MANUAL_REVIEW,"Mix Store sold two unidentified items. The business purpose is not clear, so check what was bought from Mix Store."
+30,equipment,530.00,MANUAL_REVIEW,"TechShop d.o.o. sold a laptop, software license, and setup services. 530.00 EUR is over the 200.00 EUR limit for automatic approval, so check that the purchase was needed and agreed in advance."
+31,services,35.00,APPROVED,Coworking Hub Ljubljana d.o.o. issued an invoice for a coworking day pass. The amount is within the 200.00 EUR limit for automatic approval.
+32,transport,12.00,APPROVED,AutoLinija Sever d.o.o. issued a bus ticket from Novi Sad to Belgrade. Public transport is always approved.
+33,transport,12.00,MANUAL_REVIEW,"Taxi Brzi d.o.o. provided a taxi ride. The business purpose is not clear, so check why a taxi ride was needed at 3:10 in the morning."
+34,equipment,150.00,APPROVED,"TechShop d.o.o. sold a 24"" Full HD monitor. The amount is within the 200.00 EUR limit for automatic approval."
+35,software,-12.00,MANUAL_REVIEW,"CloudNote Ltd issued a refund for the CloudNote Pro plan subscription. This is a credit note, so check which earlier claim it refers to and whether that claim was already reimbursed."
+36,services,120.00,APPROVED,Voznja Car Dealership Ltd charged for a workshop room rental. The amount is within the 200.00 EUR limit for automatic approval.
+37,transport,59.90,APPROVED,RailConnect GmbH issued a ticket for a train journey from Berlin to Hamburg. Public transport is always approved.
+38,software,12.00,APPROVED,CloudNote Ltd issued an invoice for a monthly software subscription. The amount is within the 200.00 EUR limit for automatic approval.
+39,transport,30.00,APPROVED,GSP Linija d.o.o. issued a receipt for a monthly city transport pass. Public transport is always approved.
+40,meal,6.00,APPROVED,Zlatni Klas Bakery issued a receipt for breakfast items. The meal is within the 30.00 EUR limit.
