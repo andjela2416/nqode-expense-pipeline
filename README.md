@@ -156,6 +156,7 @@ python -m pytest
 
 ## What I would improve with more time
 
+- **More AI providers.** The pipeline already reads the model from `.env`, checks it against the list of supported models and stops at the start if the model is not on the list. For now the list contains only Gemini models. I would add the provider, price, limits and quota reset time to each entry, and write a client with the same interface for each provider. A model would qualify only if it can read PDF files and return JSON that follows a schema. The code that knows about Gemini is in the `ai` and `settings` folders, so the rules, the queue and the results file would not change.
 - **Parallel requests.** On the free tier the limit of 15 requests per minute sets the pace, so they would help little. On a paid tier they would shorten the run.
 - **Links between claims.** A credit note could be matched with the original purchase. Two scans of the same receipt could be found by vendor, number and date.
 - **Exchange rates** for documents that are not in EUR.
@@ -163,12 +164,31 @@ python -m pytest
 
 ## Protecting the pipeline from regressions
 
-I would check changes on three levels:
+A small change to the prompt, or a new model, can change decisions without causing any error. I would check changes on three levels:
 
 1. **Rules without AI.** Unit tests cover every limit and rule. They take about a second and would run on every commit.
 2. **Recorded answers.** The request log already stores AI answers. Replaying them through the rules shows whether a change in code alters any decision, without a single request.
-3. **A labeled set for prompt and model changes.** People would agree on the correct category, amount and decision for a set of claims, including the difficult ones: a hotel invoice with dinner, a pub receipt without alcohol, a taxi at night, amounts exactly at a limit. A new prompt version or model would run on the whole set several times, because answers can vary, and every difference from the expected values would be listed.
+3. **An evaluation suite for prompts and models.** It runs the pipeline on claims with known answers and compares versions with each other.
+
+### Evaluation suite
+
+- **Dataset.** It contains claims for which people have agreed on the correct category, amount and decision, including the difficult ones: a hotel invoice with dinner, a pub receipt without alcohol, a taxi at night, amounts exactly at a limit. Corrections made by reviewers would become new examples. Part of the dataset would be used only for the final check, so that the prompt is not tuned to the examples it is tested on.
+- **Runs.** Every combination of model and prompt version runs on the whole dataset several times, because answers can vary. Different models can run in parallel, since each model has its own rate limits. The larger models would need a paid tier, because the free one allows only about 20 requests per day.
+- **Saved results.** Every run is saved with its model, prompt version and date, so that any two runs can be compared later. The request log already records the model, prompt version, duration, token counts and answer of every request.
+- **Comparison.** One report shows all combinations side by side:
+
+| Measure | What it shows |
+|---|---|
+| Accuracy | The share of correct categories, amounts and decisions. Wrongly approved claims are counted separately, because they are the most expensive mistake. |
+| Cost | The price of all tokens per 100 claims |
+| Latency | The median and the slowest answer time |
+
+A new version would be accepted only if no claim becomes wrongly `APPROVED` and accuracy does not drop. Among the versions that pass, cost and latency would decide.
+
+As a starting point for such a comparison, the run in `results.csv` used about 65,000 input and 9,000 output tokens, with a median answer time of 1.7 seconds.
 
 Repeated runs matter in practice. During development, claim 27 ("Contract translation for a client") was approved in one run and sent to review in the next, because the model once expected the client's name. The instructions now say that missing details do not make the purpose unclear, and the claim was then approved in five out of five attempts.
 
-A change would be accepted only if no claim becomes wrongly `APPROVED`, since that is the most expensive mistake, and if overall accuracy does not drop. Corrections made by reviewers would become new examples in the set.
+### Prompt playground
+
+For work on the prompt, I would add a small tool on top of the same suite. It would let me edit the instructions, run them on a small sample and immediately see which decisions changed compared with the current version. A version that looks better there would still have to pass the full evaluation before it is used.
